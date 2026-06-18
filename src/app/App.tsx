@@ -64,7 +64,7 @@ const colDefs = [
   { label: "Tài khoản", w: 67 },
   { label: "Loại lệnh", w: 63 },
   { label: "Mã CK", w: 45 },
-  { label: "KL đặt", w: 50 },
+  { label: "KL đặt", w: 65 },
   { label: "KL Khớp", w: 58 },
   { label: "Giá đặt", w: 51 },
   { label: "Giá trị đặt", w: 69 },
@@ -223,7 +223,7 @@ export default function App() {
         <div className="flex items-center border border-[#b7babc]" style={{ width: 45, minWidth: 45, ...cellSty("white") }}>
           <input style={inputSx} value={f("stock")} onChange={(e) => handleEditChange("stock", e.target.value)} placeholder="Mã CK" />
         </div>
-        <div className="flex items-center border border-[#b7babc]" style={{ width: 50, minWidth: 50, ...cellSty("#eeefef") }}>
+        <div className="flex items-center border border-[#b7babc]" style={{ width: 65, minWidth: 65, ...cellSty("#eeefef") }}>
           <input style={inputSx} value={f("klDat")} onChange={(e) => handleEditChange("klDat", e.target.value)} placeholder="0" />
         </div>
         <div className="flex items-center border border-[#b7babc]" style={{ width: 58, minWidth: 58, ...cellSty("white") }}>
@@ -379,9 +379,9 @@ export default function App() {
                       <div className="flex flex-col justify-center items-center border border-[#b7babc] px-[4.8px] py-[7.7px] text-center" style={{ width: 45, minWidth: 45, ...cellStyle("white"), color: "#008346" }}>
                         <span className="whitespace-nowrap">{order.stock}</span>
                       </div>
-                      <div className="flex items-center border border-[#b7babc] px-[4.8px] py-[7.65px]" style={{ width: 50, minWidth: 50, ...cellStyle("#eeefef") }}>
+                      <div className="flex items-center border border-[#b7babc] px-[4.8px] py-[7.65px]" style={{ width: 65, minWidth: 65, ...cellStyle("#eeefef") }}>
                         <div className="flex items-start gap-[1.5px] w-full">
-                          <span className="text-right" style={{ width: 27, minWidth: 27 }}>{order.klDat}</span>
+                          <span className="text-right flex-grow" style={{ width: 42, minWidth: 42 }}>{order.klDat}</span>
                           <div className="flex flex-col items-start pt-[2.7px]">
                             <img alt="" className="w-[11px] h-[11px] shrink-0" src={imgPlusPng} />
                           </div>
