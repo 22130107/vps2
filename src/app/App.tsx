@@ -14,9 +14,9 @@ interface Order {
   stock: string;
   klDat: number;
   klKhop: number;
-  giaDat: number;
-  giaTriDat: number;
-  giaTriKhop: number;
+  giaDat: string;
+  giaTriDat: string;
+  giaTriKhop: string;
   tgHuy: string;
   status: string;
   nhomLenh: string;
@@ -24,17 +24,25 @@ interface Order {
 }
 
 const defaultOrders: Order[] = [
-  { id: 1, orderNo: "58985", time: "09:52:47", account: "7423321", type: "BÁN", stock: "FTS", klDat: 1, klKhop: 1, giaDat: 27.9, giaTriDat: 27900, giaTriKhop: 27900, tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 2, orderNo: "54858", time: "09:48:10", account: "7423321", type: "MUA", stock: "DIG", klDat: 1, klKhop: 1, giaDat: 13.25, giaTriDat: 13250, giaTriKhop: 13250, tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 3, orderNo: "54361", time: "09:47:31", account: "7423321", type: "BÁN", stock: "GAS", klDat: 1, klKhop: 1, giaDat: 81, giaTriDat: 81000, giaTriKhop: 81000, tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 4, orderNo: "51230", time: "09:41:05", account: "7423321", type: "MUA", stock: "VNM", klDat: 2, klKhop: 0, giaDat: 65.5, giaTriDat: 131000, giaTriKhop: 0, tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 5, orderNo: "49987", time: "09:35:22", account: "7423321", type: "BÁN", stock: "HPG", klDat: 3, klKhop: 0, giaDat: 22.1, giaTriDat: 66300, giaTriKhop: 0, tgHuy: "09:40:00", status: "Đã hủy", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 1, orderNo: "58985", time: "09:52:47", account: "7423321", type: "BÁN", stock: "FTS", klDat: 1, klKhop: 1, giaDat: "27.9", giaTriDat: "27,879", giaTriKhop: "28,878", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 2, orderNo: "54858", time: "09:48:10", account: "7423321", type: "MUA", stock: "DIG", klDat: 1, klKhop: 1, giaDat: "13.25", giaTriDat: "13,250", giaTriKhop: "13,250", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 3, orderNo: "54361", time: "09:47:31", account: "7423321", type: "BÁN", stock: "GAS", klDat: 1, klKhop: 1, giaDat: "81", giaTriDat: "81,000", giaTriKhop: "81,000", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 4, orderNo: "51230", time: "09:41:05", account: "7423321", type: "MUA", stock: "VNM", klDat: 2, klKhop: 0, giaDat: "65.5", giaTriDat: "131,000", giaTriKhop: "0", tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 5, orderNo: "49987", time: "09:35:22", account: "7423321", type: "BÁN", stock: "HPG", klDat: 3, klKhop: 0, giaDat: "22.1", giaTriDat: "66,300", giaTriKhop: "0", tgHuy: "09:40:00", status: "Đã hủy", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
 ];
 
 function loadOrders(): Order[] {
   try {
     const data = localStorage.getItem("orders");
-    if (data) return JSON.parse(data);
+    if (data) {
+      const parsed = JSON.parse(data);
+      return parsed.map((o: any) => ({
+        ...o,
+        giaDat: String(o.giaDat ?? ""),
+        giaTriDat: String(o.giaTriDat ?? ""),
+        giaTriKhop: String(o.giaTriKhop ?? ""),
+      }));
+    }
   } catch {}
   return defaultOrders;
 }
@@ -50,7 +58,7 @@ const fmt = (n: number) => n.toLocaleString("vi-VN");
 const emptyForm: Order = {
   id: 0,
   orderNo: "", time: "", account: "", type: "MUA", stock: "",
-  klDat: 0, klKhop: 0, giaDat: 0, giaTriDat: 0, giaTriKhop: 0,
+  klDat: 0, klKhop: 0, giaDat: "", giaTriDat: "", giaTriKhop: "",
   tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne",
 };
 
@@ -147,9 +155,9 @@ export default function App() {
     stock: form.stock || "",
     klDat: parseFloat(form.klDat.replace(",", ".")) || 0,
     klKhop: parseFloat(form.klKhop.replace(",", ".")) || 0,
-    giaDat: parseFloat(form.giaDat.replace(",", ".")) || 0,
-    giaTriDat: parseFloat(form.giaTriDat.replace(",", ".")) || 0,
-    giaTriKhop: parseFloat(form.giaTriKhop.replace(",", ".")) || 0,
+    giaDat: form.giaDat || "",
+    giaTriDat: form.giaTriDat || "",
+    giaTriKhop: form.giaTriKhop || "",
     tgHuy: form.tgHuy || "",
     status: form.status || "Chờ khớp",
     nhomLenh: form.nhomLenh || "",
@@ -394,10 +402,10 @@ export default function App() {
                         <span className="whitespace-nowrap">{order.giaDat}</span>
                       </div>
                       <div className="flex flex-col justify-center items-end border border-[#b7babc] px-[4.8px] py-[7.7px]" style={{ width: 69, minWidth: 69, ...cellStyle("white") }}>
-                        <span className="whitespace-nowrap">{fmt(order.giaTriDat)}</span>
+                        <span className="whitespace-nowrap">{order.giaTriDat}</span>
                       </div>
                       <div className="flex flex-col justify-center items-end border border-[#b7babc] px-[4.8px] py-[7.7px]" style={{ width: 80, minWidth: 80, ...cellStyle("white") }}>
-                        <span className="whitespace-nowrap">{fmt(order.giaTriKhop)}</span>
+                        <span className="whitespace-nowrap">{order.giaTriKhop}</span>
                       </div>
                       <div className="flex flex-col justify-center items-center border border-[#b7babc] px-[4.8px] py-[7.7px]" style={{ width: 64, minWidth: 64, ...cellStyle("white") }}>
                         <span className="whitespace-nowrap">{order.tgHuy}</span>
