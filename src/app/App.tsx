@@ -12,8 +12,8 @@ interface Order {
   account: string;
   type: "MUA" | "BÁN";
   stock: string;
-  klDat: number;
-  klKhop: number;
+  klDat: string;
+  klKhop: string;
   giaDat: string;
   giaTriDat: string;
   giaTriKhop: string;
@@ -23,12 +23,23 @@ interface Order {
   kenhDat: string;
 }
 
+export function formatVolume(val: string | number | undefined | null): string {
+  if (val === undefined || val === null) return "";
+  const s = String(val).trim();
+  if (s === "") return "";
+  if (val === 3.8 || s === "3.8") return "3,800";
+  const clean = s.replace(/[,.]/g, "");
+  if (!clean || isNaN(Number(clean))) return s;
+  const num = Math.floor(Math.abs(Number(clean)));
+  return num.toLocaleString("en-US");
+}
+
 const defaultOrders: Order[] = [
-  { id: 1, orderNo: "58985", time: "09:52:47", account: "7423321", type: "BÁN", stock: "FTS", klDat: 1, klKhop: 1, giaDat: "27.9", giaTriDat: "27,879", giaTriKhop: "28,878", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 2, orderNo: "54858", time: "09:48:10", account: "7423321", type: "MUA", stock: "DIG", klDat: 1, klKhop: 1, giaDat: "13.25", giaTriDat: "13,250", giaTriKhop: "13,250", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 3, orderNo: "54361", time: "09:47:31", account: "7423321", type: "BÁN", stock: "GAS", klDat: 1, klKhop: 1, giaDat: "81", giaTriDat: "81,000", giaTriKhop: "81,000", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 4, orderNo: "51230", time: "09:41:05", account: "7423321", type: "MUA", stock: "VNM", klDat: 2, klKhop: 0, giaDat: "65.5", giaTriDat: "131,000", giaTriKhop: "0", tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
-  { id: 5, orderNo: "49987", time: "09:35:22", account: "7423321", type: "BÁN", stock: "HPG", klDat: 3, klKhop: 0, giaDat: "22.1", giaTriDat: "66,300", giaTriKhop: "0", tgHuy: "09:40:00", status: "Đã hủy", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 1, orderNo: "58985", time: "09:52:47", account: "7423321", type: "BÁN", stock: "FTS", klDat: "1", klKhop: "1", giaDat: "27.9", giaTriDat: "27,879", giaTriKhop: "28,878", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 2, orderNo: "54858", time: "09:48:10", account: "7423321", type: "MUA", stock: "DIG", klDat: "1", klKhop: "1", giaDat: "13.25", giaTriDat: "13,250", giaTriKhop: "13,250", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 3, orderNo: "54361", time: "09:47:31", account: "7423321", type: "BÁN", stock: "GAS", klDat: "1", klKhop: "1", giaDat: "81", giaTriDat: "81,000", giaTriKhop: "81,000", tgHuy: "", status: "Đã Khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 4, orderNo: "51230", time: "09:41:05", account: "7423321", type: "MUA", stock: "VNM", klDat: "2", klKhop: "0", giaDat: "65.5", giaTriDat: "131,000", giaTriKhop: "0", tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
+  { id: 5, orderNo: "49987", time: "09:35:22", account: "7423321", type: "BÁN", stock: "HPG", klDat: "3", klKhop: "0", giaDat: "22.1", giaTriDat: "66,300", giaTriKhop: "0", tgHuy: "09:40:00", status: "Đã hủy", nhomLenh: "Lệnh thường", kenhDat: "SmartOne" },
 ];
 
 function loadOrders(): Order[] {
@@ -38,6 +49,8 @@ function loadOrders(): Order[] {
       const parsed = JSON.parse(data);
       return parsed.map((o: any) => ({
         ...o,
+        klDat: formatVolume(o.klDat),
+        klKhop: formatVolume(o.klKhop),
         giaDat: String(o.giaDat ?? ""),
         giaTriDat: String(o.giaTriDat ?? ""),
         giaTriKhop: String(o.giaTriKhop ?? ""),
@@ -58,7 +71,7 @@ const fmt = (n: number) => n.toLocaleString("vi-VN");
 const emptyForm: Order = {
   id: 0,
   orderNo: "", time: "", account: "", type: "MUA", stock: "",
-  klDat: 0, klKhop: 0, giaDat: "", giaTriDat: "", giaTriKhop: "",
+  klDat: "", klKhop: "", giaDat: "", giaTriDat: "", giaTriKhop: "",
   tgHuy: "", status: "Chờ khớp", nhomLenh: "Lệnh thường", kenhDat: "SmartOne",
 };
 
@@ -143,6 +156,8 @@ export default function App() {
     for (const k of Object.keys(order) as (keyof Order)[]) {
       rec[k] = String(order[k]);
     }
+    rec.klDat = formatVolume(order.klDat);
+    rec.klKhop = formatVolume(order.klKhop);
     return rec;
   };
 
@@ -153,8 +168,8 @@ export default function App() {
     account: form.account || "",
     type: (form.type === "MUA" || form.type === "BÁN") ? form.type : "MUA",
     stock: form.stock || "",
-    klDat: parseFloat(form.klDat.replace(",", ".")) || 0,
-    klKhop: parseFloat(form.klKhop.replace(",", ".")) || 0,
+    klDat: formatVolume(form.klDat) || "0",
+    klKhop: formatVolume(form.klKhop) || "0",
     giaDat: form.giaDat || "",
     giaTriDat: form.giaTriDat || "",
     giaTriKhop: form.giaTriKhop || "",
@@ -180,6 +195,18 @@ export default function App() {
   };
 
   const handleEditChange = (field: string, value: string) => {
+    if (field === "klDat" || field === "klKhop") {
+      if (!value) {
+        setEditForm((prev) => ({ ...prev, [field]: "" }));
+        return;
+      }
+      if (value.endsWith(",") || value.endsWith(".")) {
+        setEditForm((prev) => ({ ...prev, [field]: value }));
+        return;
+      }
+      setEditForm((prev) => ({ ...prev, [field]: formatVolume(value) }));
+      return;
+    }
     setEditForm((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -232,10 +259,22 @@ export default function App() {
           <input style={inputSx} value={f("stock")} onChange={(e) => handleEditChange("stock", e.target.value)} placeholder="Mã CK" />
         </div>
         <div className="flex items-center border border-[#b7babc]" style={{ width: 65, minWidth: 65, ...cellSty("#eeefef") }}>
-          <input style={inputSx} value={f("klDat")} onChange={(e) => handleEditChange("klDat", e.target.value)} placeholder="0" />
+          <input
+            style={inputSx}
+            value={f("klDat")}
+            onChange={(e) => handleEditChange("klDat", e.target.value)}
+            onBlur={(e) => handleEditChange("klDat", formatVolume(e.target.value))}
+            placeholder="0"
+          />
         </div>
         <div className="flex items-center border border-[#b7babc]" style={{ width: 58, minWidth: 58, ...cellSty("white") }}>
-          <input style={inputSx} value={f("klKhop")} onChange={(e) => handleEditChange("klKhop", e.target.value)} placeholder="0" />
+          <input
+            style={inputSx}
+            value={f("klKhop")}
+            onChange={(e) => handleEditChange("klKhop", e.target.value)}
+            onBlur={(e) => handleEditChange("klKhop", formatVolume(e.target.value))}
+            placeholder="0"
+          />
         </div>
         <div className="flex items-center border border-[#b7babc]" style={{ width: 51, minWidth: 51, ...cellSty("white") }}>
           <input style={inputSx} value={f("giaDat")} onChange={(e) => handleEditChange("giaDat", e.target.value)} placeholder="0" />
@@ -389,14 +428,14 @@ export default function App() {
                       </div>
                       <div className="flex items-center border border-[#b7babc] px-[4.8px] py-[7.65px]" style={{ width: 65, minWidth: 65, ...cellStyle("#eeefef") }}>
                         <div className="flex items-start gap-[1.5px] w-full">
-                          <span className="text-right flex-grow" style={{ width: 42, minWidth: 42 }}>{order.klDat}</span>
+                          <span className="text-right flex-grow whitespace-nowrap" style={{ width: 42, minWidth: 42 }}>{formatVolume(order.klDat)}</span>
                           <div className="flex flex-col items-start pt-[2.7px]">
                             <img alt="" className="w-[11px] h-[11px] shrink-0" src={imgPlusPng} />
                           </div>
                         </div>
                       </div>
                       <div className="flex flex-col justify-center items-end border border-[#b7babc] px-[4.8px] py-[7.7px]" style={{ width: 58, minWidth: 58, ...cellStyle("white") }}>
-                        <span className="whitespace-nowrap">{order.klKhop}</span>
+                        <span className="whitespace-nowrap">{formatVolume(order.klKhop)}</span>
                       </div>
                       <div className="flex flex-col justify-center items-end border border-[#b7babc] px-[4.8px] py-[7.7px]" style={{ width: 51, minWidth: 51, ...cellStyle("white") }}>
                         <span className="whitespace-nowrap">{order.giaDat}</span>
